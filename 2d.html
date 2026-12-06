@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Thị Trấn Cửu Chương</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+:root{
+  --bg1:#dff6ff;--bg2:#fff6d6;--pink:#ff7eb6;--pink-d:#e05292;
+  --blue:#5cc8ff;--blue-d:#2b9ed8;--mint:#6ee7b7;--mint-d:#2bb67e;
+  --yellow:#ffd166;--yellow-d:#e6a825;--purple:#b388ff;--purple-d:#7c4dff;
+  --text:#3b3355;--card:#ffffff;--shadow:0 6px 0 rgba(59,51,85,.14);
+}
+html,body{margin:0;padding:0;width:100%;height:100%;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;background:linear-gradient(180deg,#bdeaff 0%,#e6f9ff 48%,#dcfce7 49%,#fef9c3 100%);color:var(--text);overflow-x:hidden}
+button{font-family:inherit;border:none;cursor:pointer;outline:none;transition:transform .12s cubic-bezier(.34,1.56,.64,1)}
+button:active{transform:scale(.93) translateY(3px)}
+.candy-btn{border-radius:999px;padding:12px 22px;font-size:20px;font-weight:800;color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.18),inset 0 3px 6px rgba(255,255,255,.5);display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.b-pink{background:linear-gradient(180deg,#ff94c4,#ff66a8);box-shadow:0 5px 0 var(--pink-d),inset 0 3px 6px rgba(255,255,255,.6)}
+.b-blue{background:linear-gradient(180deg,#7ad4ff,#3fb8f5);box-shadow:0 5px 0 var(--blue-d),inset 0 3px 6px rgba(255,255,255,.6)}
+.b-mint{background:linear-gradient(180deg,#7ef2c2,#38d396);box-shadow:0 5px 0 var(--mint-d),inset 0 3px 6px rgba(255,255,255,.6)}
+.b-yellow{background:linear-gradient(180deg,#ffe082,#ffca28);color:#5c3d00;box-shadow:0 5px 0 var(--yellow-d),inset 0 3px 6px rgba(255,255,255,.7)}
+.b-purple{background:linear-gradient(180deg,#c5a3ff,#9566ff);box-shadow:0 5px 0 var(--purple-d),inset 0 3px 6px rgba(255,255,255,.6)}
+#app{max-width:960px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;position:relative;padding:10px 12px 24px}
+#fxCanvas{position:fixed;inset:0;pointer-events:none;z-index:99}
+/* Top HUD */
+.hud{display:flex;align-items:center;justify-content:space-between;gap:8px;background:rgba(255,255,255,.92);border-radius:30px;padding:8px 14px;box-shadow:var(--shadow);border:3px solid #fff;z-index:10;flex-wrap:wrap}
+.hud-left{display:flex;align-items:center;gap:10px}
+.avatar-pill{display:flex;align-items:center;gap:8px;background:#fff0f7;border:3px solid #ffc2df;border-radius:99px;padding:4px 12px 4px 6px;cursor:pointer}
+.stat-pill{display:flex;align-items:center;gap:5px;background:#fff9db;border:3px solid #ffe066;border-radius:99px;padding:5px 13px;font-size:19px;font-weight:900;color:#8a5a00}
+.stat-pill.dia{background:#eef8ff;border-color:#99dbff;color:#1864ab}
+.icon-btn{width:46px;height:46px;border-radius:50%;font-size:22px;display:flex;align-items:center;justify-content:center;background:#f3f0ff;border:3px solid #d0bfff;box-shadow:0 4px 0 #b197fc}
+/* Speech & Mascot Banner */
+.hero-stage{display:flex;align-items:center;justify-content:center;gap:12px;margin:10px 0 8px;position:relative;z-index:5}
+.mascot-box{width:96px;height:96px;flex-shrink:0;position:relative;cursor:pointer}
+.pet-box{width:76px;height:76px;flex-shrink:0;position:relative;cursor:pointer}
+.speech-bubble{background:#fff;border:4px solid #ffd166;border-radius:26px;padding:12px 18px;font-size:19px;font-weight:800;line-height:1.35;box-shadow:var(--shadow);position:relative;max-width:560px;min-height:64px;display:flex;align-items:center}
+.speech-bubble::before{content:'';position:absolute;left:-16px;top:50%;transform:translateY(-50%);border-width:10px 16px 10px 0;border-style:solid;border-color:transparent #ffd166 transparent transparent}
+/* Screens */
+.screen{display:none;flex-direction:column;gap:12px;flex:1}
+.screen.active{display:flex}
+/* Table Selector Bar */
+.table-bar{background:rgba(255,255,255,.9);border-radius:26px;padding:10px 12px;border:3px solid #fff;box-shadow:var(--shadow)}
+.table-bar-title{font-size:17px;font-weight:800;margin:0 0 8px 4px;color:#5c5470;display:flex;justify-content:space-between;align-items:center}
+.table-pills{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.t-pill{min-width:68px;height:52px;border-radius:20px;font-size:20px;font-weight:900;background:#f1f3f5;color:#495057;border:3px solid #dee2e6;box-shadow:0 4px 0 #ced4da;flex-shrink:0;position:relative}
+.t-pill.unlocked{background:linear-gradient(180deg,#fff,#e7f5ff);border-color:#74c0fc;color:#1971c2;box-shadow:0 4px 0 #4dabf7}
+.t-pill.selected{background:linear-gradient(180deg,#ffe066,#fcc419);border-color:#fff;color:#5c3d00;box-shadow:0 4px 0 #e67700;transform:scale(1.06)}
+.t-pill.mastered::after{content:'👑';position:absolute;top:-8px;right:-4px;font-size:16px}
+/* Town Map Grid */
+.town-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;padding:4px}
+.building-card{background:#fff;border-radius:30px;padding:14px;border:4px solid #fff;box-shadow:0 8px 0 rgba(59,51,85,.13);display:flex;flex-direction:column;align-items:center;text-align:center;cursor:pointer;position:relative;overflow:hidden;transition:transform .15s}
+.building-card:hover{transform:translateY(-3px)}
+.building-card:active{transform:scale(.96)}
+.b-badge{position:absolute;top:10px;right:12px;background:#fff3bf;border:2px solid #ffd43b;border-radius:99px;padding:2px 10px;font-size:14px;font-weight:800;color:#9c6b00}
+.b-title{font-size:22px;font-weight:900;margin:6px 0 2px}
+.b-sub{font-size:15px;font-weight:700;color:#6c6385}
+/* Game Arena */
+.arena{background:rgba(255,255,255,.95);border-radius:32px;padding:16px;border:4px solid #fff;box-shadow:0 8px 0 rgba(59,51,85,.15);display:flex;flex-direction:column;gap:14px;flex:1}
+.arena-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.prog-wrap{flex:1;min-width:160px;height:22px;background:#edf2ff;border-radius:99px;border:3px solid #bac8ff;overflow:hidden;padding:2px}
+.prog-fill{height:100%;width:0%;background:linear-gradient(90deg,#69db7c,#38d9a9);border-radius:99px;transition:width .35s cubic-bezier(.34,1.56,.64,1)}
+.question-box{background:linear-gradient(180deg,#fff9db,#fff3bf);border:4px solid #ffd43b;border-radius:28px;padding:14px 20px;text-align:center;box-shadow:0 5px 0 #fab005}
+.q-math{font-size:44px;font-weight:900;letter-spacing:2px;color:#3b3355;margin:0}
+.q-hint{font-size:18px;font-weight:800;color:#8a5a00;margin-top:4px}
+/* Visual & Interactive Play Zone */
+.play-zone{min-height:175px;background:#f8f9fa;border:3px dashed #ced4da;border-radius:26px;padding:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;position:relative}
+.groups-row{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;width:100%}
+.group-basket{background:#fff;border:3px solid #74c0fc;border-radius:22px;padding:8px 10px;min-width:84px;min-height:74px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px;box-shadow:0 4px 0 #a5d8ff;position:relative;transition:transform .2s,background .2s}
+.group-basket.highlight{background:#e7f5ff;border-color:#228be6;transform:scale(1.06)}
+.group-basket.filled{background:#ebfbee;border-color:#51cf66;box-shadow:0 4px 0 #8ce99a}
+.group-tag{position:absolute;top:-10px;left:8px;background:#339af0;color:#fff;font-size:12px;font-weight:900;padding:1px 7px;border-radius:99px}
+.item-emoji{font-size:28px;line-height:1;display:inline-block;animation:popIn .25s ease}
+@keyframes popIn{0%{transform:scale(0)}80%{transform:scale(1.2)}100%{transform:scale(1)}}
+/* Drag tray */
+.drag-tray{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;padding:8px;background:#fff0f6;border:3px solid #ffadd2;border-radius:22px;width:100%}
+.drag-pack{background:#fff;border:3px solid #ff7eb6;border-radius:18px;padding:6px 12px;font-size:24px;box-shadow:0 4px 0 #f783ac;cursor:grab;touch-action:none;display:inline-flex;gap:3px;align-items:center}
+.drag-pack.dragging{opacity:.85;transform:scale(1.15);z-index:50;position:fixed;pointer-events:none}
+/* Answer Choices */
+.choices-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;max-width:540px;width:100%;margin:0 auto}
+@media(min-width:600px){.choices-grid{grid-template-columns:repeat(4,1fr)}}
+.ans-btn{height:74px;border-radius:26px;font-size:32px;font-weight:900;color:#fff;background:linear-gradient(180deg,#74c0fc,#339af0);box-shadow:0 6px 0 #1c7ed6,inset 0 4px 8px rgba(255,255,255,.5)}
+.ans-btn:nth-child(2){background:linear-gradient(180deg,#ff8787,#fa5252);box-shadow:0 6px 0 #c92a2a,inset 0 4px 8px rgba(255,255,255,.5)}
+.ans-btn:nth-child(3){background:linear-gradient(180deg,#69db7c,#37b24d);box-shadow:0 6px 0 #2b8a3e,inset 0 4px 8px rgba(255,255,255,.5)}
+.ans-btn:nth-child(4){background:linear-gradient(180deg,#b197fc,#7950f2);box-shadow:0 6px 0 #5f3dc4,inset 0 4px 8px rgba(255,255,255,.5)}
+.ans-btn.wrong{animation:shake .4s;opacity:.55}
+.ans-btn.correct{transform:scale(1.12);box-shadow:0 0 0 6px #ffe066}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+/* Visual Aid Box on Mistake */
+.visual-aid{background:#fff4e6;border:3px solid #ffa94d;border-radius:22px;padding:10px 14px;text-align:center;width:100%;display:none}
+.visual-aid.show{display:block;animation:popIn .3s ease}
+.aid-eq{font-size:21px;font-weight:900;color:#d9480f;margin-bottom:6px}
+/* Match Game (Clinic) */
+.match-cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;width:100%;max-width:560px}
+.match-col{display:flex;flex-direction:column;gap:10px}
+.match-card{padding:14px;border-radius:22px;font-size:24px;font-weight:900;text-align:center;background:#fff;border:4px solid #b197fc;box-shadow:0 5px 0 #9775fa;cursor:pointer}
+.match-card.sel{background:#fff3bf;border-color:#fcc419;transform:scale(1.05)}
+.match-card.done{background:#d3f9d8;border-color:#51cf66;color:#2b8a3e;opacity:.65;pointer-events:none}
+/* Modal */
+.modal-bg{position:fixed;inset:0;background:rgba(43,35,68,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:80}
+.modal-bg.open{display:flex}
+.modal-card{background:#fff;border-radius:32px;padding:22px;max-width:480px;width:100%;border:5px solid #ffd166;box-shadow:0 10px 0 rgba(0,0,0,.2);text-align:center;max-height:90vh;overflow-y:auto}
+.swatch-row{display:flex;gap:10px;justify-content:center;margin:10px 0 16px;flex-wrap:wrap}
+.swatch{width:46px;height:46px;border-radius:50%;border:4px solid #fff;box-shadow:0 4px 0 rgba(0,0,0,.2);cursor:pointer}
+.swatch.active{outline:4px solid #3b3355;transform:scale(1.12)}
+.prog-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0;text-align:left}
+.p-item{background:#f8f9fa;border-radius:14px;padding:8px 10px;border:2px solid #dee2e6;font-size:15px;font-weight:800}
+</style>
+</head>
+<body>
+<canvas id="fxCanvas"></canvas>
+<div id="app">
+  <!-- TOP HUD -->
+  <header class="hud">
+    <div class="hud-left">
+      <div class="avatar-pill" id="btnCustomize" title="Đổi trang phục">
+        <div id="miniAvatar" style="width:40px;height:40px"></div>
+        <span style="font-weight:900;font-size:18px" id="heroName">Bé Bi</span>
+      </div>
+      <div class="stat-pill"><span>⭐</span><span id="starCount">0</span></div>
+      <div class="stat-pill dia"><span>💎</span><span id="diaCount">0</span></div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="icon-btn" id="btnSound" title="Âm thanh">🔊</button>
+      <button class="icon-btn" id="btnParent" title="Góc Phụ Huynh">👨‍👩‍👧</button>
+    </div>
+  </header>
+
+  <!-- MASCOT & SPEECH BUBBLE -->
+  <section class="hero-stage">
+    <div class="mascot-box" id="heroMascot"></div>
+    <div class="speech-bubble" id="speechText">Chào bé yêu! Chọn bảng cửu chương rồi ghé thăm các ngôi nhà trong Thị Trấn nhé!</div>
+    <div class="pet-box" id="petMascot"></div>
+  </section>
+
+  <!-- HOME / TOWN SCREEN -->
+  <main id="screenTown" class="screen active">
+    <div class="table-bar">
+      <div class="table-bar-title">
+        <span>🎯 Chọn Bảng Cửu Chương Đang Học:</span>
+        <span id="tableBadge" style="color:#e67700">Bảng nhân 2</span>
+      </div>
+      <div class="table-pills" id="tablePills"></div>
+    </div>
+
+    <div class="town-grid" id="townGrid"></div>
+  </main>
+
+  <!-- GAME ARENA SCREEN -->
+  <section id="screenGame" class="screen">
+    <div class="arena">
+      <div class="arena-top">
+        <button class="candy-btn b-pink" id="btnBackTown" style="padding:8px 16px;font-size:18px">⬅ Về Thị Trấn</button>
+        <div style="font-size:20px;font-weight:900" id="gameTitle">🛒 Siêu Thị Kẹo Ngọt</div>
+        <div class="prog-wrap"><div class="prog-fill" id="progFill"></div></div>
+        <div style="font-size:18px;font-weight:900" id="stepText">1/5</div>
+      </div>
+
+      <div class="question-box">
+        <div class="q-math" id="qMath">2 × 3 = ?</div>
+        <div class="q-hint" id="qHint">Kéo 3 gói kẹo vào mỗi giỏ hoặc đếm tổng số kẹo nhé!</div>
+      </div>
+
+      <div class="play-zone" id="playZone"></div>
+
+      <div class="visual-aid" id="visualAid">
+        <div class="aid-eq" id="aidEq"></div>
+        <div id="aidDots" style="font-size:22px;letter-spacing:2px"></div>
+      </div>
+
+      <div class="choices-grid" id="choicesGrid"></div>
+    </div>
+  </section>
+</div>
+
+<!-- MODAL (CUSTOMIZE / REWARD / PARENT) -->
+<div class="modal-bg" id="modalBg">
+  <div class="modal-card" id="modalContent"></div>
+</div>
+
+<script>
+(()=>{
+'use strict';
+
+/* ================= 1. STATE & STORAGE ================= */
+const DEFAULT_STATE = {
+  stars: 0,
+  diamonds: 0,
+  selectedTable: 2,
+  unlockedTables: [2, 5, 10],
+  shirtColor: '#4dabf7',
+  hatColor: '#ffd43b',
+  petColor: '#ff922b',
+  mastery: {2:0,3:0,4:0,5:0,6:0,7:0,8:0,9:0,10:0},
+  weakFacts: {},
+  sound: true
+};
+
+let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+try {
+  const saved = localStorage.getItem('thi_tran_cuu_chuong_v1');
+  if (saved) {
+    const parsed = JSON.parse(saved);
+    state = Object.assign({}, DEFAULT_STATE, parsed);
+    if (!Array.isArray(state.unlockedTables) || !state.unlockedTables.length) state.unlockedTables = [2, 5, 10];
+  }
+} catch (e) {}
+
+function saveState() {
+  try {
+    localStorage.setItem('thi_tran_cuu_chuong_v1', JSON.stringify(state));
+  } catch (e) {}
+}
+
+/* ================= 2. WEB AUDIO SOUND FX ================= */
+let audioCtx = null;
+function playTone(type) {
+  if (!state.sound) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    if (type === 'pop') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(520, now);
+      osc.frequency.exponentialRampToValueAtTime(880, now + 0.09);
+      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+      osc.start(now); osc.stop(now + 0.1);
+    } else if (type === 'good') {
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((f, idx) => {
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = 'triangle';
+        o.frequency.setValueAtTime(f, now + idx * 0.08);
+        g.gain.setValueAtTime(0.2, now + idx * 0.08);
+        g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.25);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(now + idx * 0.08); o.stop(now + idx * 0.08 + 0.26);
+      });
+    } else if (type === 'oops') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(320, now);
+      osc.frequency.linearRampToValueAtTime(220, now + 0.22);
+      gain.gain.setValueAtTime(0.16, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+      osc.start(now); osc.stop(now + 0.24);
+    } else if (type === 'win') {
+      const fanfare = [523, 659, 784, 1046, 784, 1046];
+      fanfare.forEach((f, i) => {
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = 'triangle';
+        o.frequency.setValueAtTime(f, now + i * 0.11);
+        g.gain.setValueAtTime(0.22, now + i * 0.11);
+        g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.11 + 0.3);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(now + i * 0.11); o.stop(now + i * 0.11 + 0.32);
+      });
+    }
+  } catch (e) {}
+}
+
+/* ================= 3. ORIGINAL CHIBI SVG ART ================= */
+function renderHeroSVG(blink = false) {
+  const eyeH = blink ? 2 : 11;
+  const eyeY = blink ? 58 : 53;
+  return `<svg viewBox="0 0 120 120" width="100%" height="100%">
+    <ellipse cx="60" cy="112" rx="34" ry="6" fill="rgba(0,0,0,0.12)"/>
+    <!-- Body -->
+    <rect x="34" y="76" width="52" height="32" rx="16" fill="${state.shirtColor}" stroke="#3b3355" stroke-width="3.5"/>
+    <circle cx="60" cy="92" r="6" fill="#fff3bf"/>
+    <!-- Arms -->
+    <ellipse cx="26" cy="90" rx="9" ry="13" transform="rotate(20 26 90)" fill="#ffddb8" stroke="#3b3355" stroke-width="3"/>
+    <ellipse cx="94" cy="90" rx="9" ry="13" transform="rotate(-20 94 90)" fill="#ffddb8" stroke="#3b3355" stroke-width="3"/>
+    <!-- Head -->
+    <circle cx="60" cy="52" r="34" fill="#ffe3c4" stroke="#3b3355" stroke-width="3.5"/>
+    <!-- Ears -->
+    <circle cx="25" cy="54" r="7" fill="#ffd2a6" stroke="#3b3355" stroke-width="3"/>
+    <circle cx="95" cy="54" r="7" fill="#ffd2a6" stroke="#3b3355" stroke-width="3"/>
+    <!-- Hair & Cute Cap -->
+    <path d="M27 46 Q35 16 60 16 Q85 16 93 46 Q78 34 60 36 Q42 34 27 46Z" fill="#4a3525" stroke="#3b3355" stroke-width="3"/>
+    <path d="M32 32 Q60 8 88 32 Z" fill="${state.hatColor}" stroke="#3b3355" stroke-width="3"/>
+    <circle cx="60" cy="14" r="6" fill="#ff7eb6" stroke="#3b3355" stroke-width="2.5"/>
+    <!-- Rosy Cheeks -->
+    <ellipse cx="38" cy="64" rx="7" ry="4.5" fill="#ff8787" opacity="0.65"/>
+    <ellipse cx="82" cy="64" rx="7" ry="4.5" fill="#ff8787" opacity="0.65"/>
+    <!-- Sparkling Eyes -->
+    <rect x="40" y="${eyeY}" width="11" height="${eyeH}" rx="5.5" fill="#2b2142"/>
+    <rect x="69" y="${eyeY}" width="11" height="${eyeH}" rx="5.5" fill="#2b2142"/>
+    ${blink ? '' : '<circle cx="43.5" cy="56" r="2.5" fill="#fff"/><circle cx="72.5" cy="56" r="2.5" fill="#fff"/>'}
+    <!-- Happy Smile -->
+    <path d="M52 67 Q60 76 68 67" fill="none" stroke="#3b3355" stroke-width="3.2" stroke-linecap="round"/>
+  </svg>`;
+}
+
+function renderPetSVG(blink = false) {
+  const eyeH = blink ? 2 : 9;
+  const eyeY = blink ? 56 : 52;
+  return `<svg viewBox="0 0 100 100" width="100%" height="100%">
+    <ellipse cx="50" cy="92" rx="28" ry="5" fill="rgba(0,0,0,0.12)"/>
+    <!-- Cute Round Puppy-Bear "Bông Bông" -->
+    <circle cx="26" cy="30" r="13" fill="${state.petColor}" stroke="#3b3355" stroke-width="3"/>
+    <circle cx="74" cy="30" r="13" fill="${state.petColor}" stroke="#3b3355" stroke-width="3"/>
+    <circle cx="26" cy="30" r="6" fill="#ffc9c9"/>
+    <circle cx="74" cy="30" r="6" fill="#ffc9c9"/>
+    <ellipse cx="50" cy="58" rx="34" ry="30" fill="${state.petColor}" stroke="#3b3355" stroke-width="3.5"/>
+    <ellipse cx="50" cy="66" rx="20" ry="16" fill="#fff9db"/>
+    <!-- Cheeks -->
+    <ellipse cx="30" cy="62" rx="6" ry="4" fill="#ff6b6b" opacity="0.6"/>
+    <ellipse cx="70" cy="62" rx="6" ry="4" fill="#ff6b6b" opacity="0.6"/>
+    <!-- Eyes -->
+    <rect x="33" y="${eyeY}" width="9" height="${eyeH}" rx="4.5" fill="#2b2142"/>
+    <rect x="58" y="${eyeY}" width="9" height="${eyeH}" rx="4.5" fill="#2b2142"/>
+    ${blink ? '' : '<circle cx="36" cy="54.5" r="2" fill="#fff"/><circle cx="61" cy="54.5" r="2" fill="#fff"/>'}
+    <!-- Nose & Mouth -->
+    <ellipse cx="50" cy="62" rx="4.5" ry="3.2" fill="#3b3355"/>
+    <path d="M44 68 Q50 74 56 68" fill="none" stroke="#3b3355" stroke-width="2.8" stroke-linecap="round"/>
+  </svg>`;
+}
+
+function buildingSVG(type) {
+  const icons = {
+    market: `<svg viewBox="0 0 140 105" width="128" height="96">
+      <rect x="20" y="42" width="100" height="54" rx="14" fill="#fff0f6" stroke="#3b3355" stroke-width="3.5"/>
+      <path d="M12 44 L24 18 H116 L128 44 Z" fill="#ff7eb6" stroke="#3b3355" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M12 44 Q26 56 40 44 Q54 56 68 44 Q82 56 96 44 Q110 56 128 44" fill="#ffe066" stroke="#3b3355" stroke-width="3"/>
+      <rect x="54" y="62" width="32" height="34" rx="8" fill="#74c0fc" stroke="#3b3355" stroke-width="3"/>
+      <circle cx="70" cy="30" r="11" fill="#fff" stroke="#3b3355" stroke-width="2.5"/>
+      <text x="70" y="35" text-anchor="middle" font-size="15">🍬</text>
+    </svg>`,
+    bakery: `<svg viewBox="0 0 140 105" width="128" height="96">
+      <rect x="22" y="46" width="96" height="50" rx="16" fill="#fff9db" stroke="#3b3355" stroke-width="3.5"/>
+      <path d="M18 48 Q70 6 122 48 Z" fill="#ffa94d" stroke="#3b3355" stroke-width="3.5"/>
+      <circle cx="70" cy="24" r="12" fill="#ff6b6b" stroke="#3b3355" stroke-width="3"/>
+      <rect x="34" y="62" width="24" height="20" rx="6" fill="#a5d8ff" stroke="#3b3355" stroke-width="2.5"/>
+      <rect x="82" y="62" width="24" height="20" rx="6" fill="#a5d8ff" stroke="#3b3355" stroke-width="2.5"/>
+      <text x="70" y="84" text-anchor="middle" font-size="22">🧁</text>
+    </svg>`,
+    farm: `<svg viewBox="0 0 140 105" width="128" height="96">
+      <rect x="24" y="46" width="92" height="50" rx="12" fill="#ff8787" stroke="#3b3355" stroke-width="3.5"/>
+      <polygon points="16,48 70,14 124,48" fill="#69db7c" stroke="#3b3355" stroke-width="3.5" stroke-linejoin="round"/>
+      <rect x="52" y="60" width="36" height="36" rx="8" fill="#fff3bf" stroke="#3b3355" stroke-width="3"/>
+      <line x1="52" y1="60" x2="88" y2="96" stroke="#3b3355" stroke-width="2.5"/>
+      <line x1="88" y1="60" x2="52" y2="96" stroke="#3b3355" stroke-width="2.5"/>
+      <text x="70" y="42" text-anchor="middle" font-size="20">🐰</text>
+    </svg>`,
+    park: `<svg viewBox="0 0 140 105" width="128" height="96">
+      <circle cx="70" cy="48" r="36" fill="none" stroke="#b197fc" stroke-width="6"/>
+      <circle cx="70" cy="48" r="22" fill="none" stroke="#ffd43b" stroke-width="4"/>
+      <line x1="70" y1="48" x2="42" y2="96" stroke="#3b3355" stroke-width="4" stroke-linecap="round"/>
+      <line x1="70" y1="48" x2="98" y2="96" stroke="#3b3355" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="70" cy="12" r="9" fill="#ff7eb6" stroke="#3b3355" stroke-width="2.5"/>
+      <circle cx="106" cy="48" r="9" fill="#4dabf7" stroke="#3b3355" stroke-width="2.5"/>
+      <circle cx="34" cy="48" r="9" fill="#69db7c" stroke="#3b3355" stroke-width="2.5"/>
+      <text x="70" y="54" text-anchor="middle" font-size="20">🎈</text>
+    </svg>`,
+    clinic: `<svg viewBox="0 0 140 105" width="128" height="96">
+      <rect x="22" y="40" width="96" height="56" rx="16" fill="#e7f5ff" stroke="#3b3355" stroke-width="3.5"/>
+      <rect x="34" y="20" width="72" height="24" rx="10" fill="#74c0fc" stroke="#3b3355" stroke-width="3.5"/>
+      <rect x="65" y="24" width="10" height="16" rx="2" fill="#ff6b6b"/>
+      <rect x="62" y="27" width="16" height="10" rx="2" fill="#ff6b6b"/>
+      <rect x="54" y="62" width="32" height="34" rx="8" fill="#fff" stroke="#3b3355" stroke-width="3"/>
+      <text x="70" y="84" text-anchor="middle" font-size="20">🩺</text>
+    </svg>`,
+    school: `<svg viewBox="0 0 140 105" width="128" height="96">
+      <rect x="20" y="44" width="100" height="52" rx="14" fill="#f3f0ff" stroke="#3b3355" stroke-width="3.5"/>
+      <polygon points="14,46 70,14 126,46" fill="#9775fa" stroke="#3b3355" stroke-width="3.5" stroke-linejoin="round"/>
+      <circle cx="70" cy="34" r="10" fill="#fff9db" stroke="#3b3355" stroke-width="2.5"/>
+      <rect x="52" y="62" width="36" height="34" rx="8" fill="#ffd43b" stroke="#3b3355" stroke-width="3"/>
+      <text x="70" y="85" text-anchor="middle" font-size="20">🏆</text>
+    </svg>`
+  };
+  return icons[type] || icons.school;
+}
+
+/* ================= 4. ANIMATION LOOP (RAF) & PARTICLES ================= */
+const canvas = document.getElementById('fxCanvas');
+const ctx = canvas.getContext('2d');
+let particles = [];
+let animTime = 0;
+let bounceBoost = 0;
+let blinkTimer = 0;
+let isBlinking = false;
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+function spawnBurst(x, y, emojis = ['⭐','✨','🍬','💖']) {
+  for (let i = 0; i < 18; i++) {
+    const ang = (Math.PI * 2 * i) / 18 + Math.random() * 0.3;
+    const spd = 2.5 + Math.random() * 5;
+    particles.push({
+      x, y,
+      vx: Math.cos(ang) * spd,
+      vy: Math.sin(ang) * spd - 2,
+      life: 1,
+      emoji: emojis[i % emojis.length],
+      size: 20 + Math.random() * 12
+    });
+  }
+}
+
+function updateMascots() {
+  document.getElementById('heroMascot').innerHTML = renderHeroSVG(isBlinking);
+  document.getElementById('miniAvatar').innerHTML = renderHeroSVG(false);
+  document.getElementById('petMascot').innerHTML = renderPetSVG(isBlinking);
+}
+
+function mainLoop(ts) {
+  animTime = ts * 0.004;
+  blinkTimer++;
+  if (!isBlinking && blinkTimer > 190) {
+    isBlinking = true;
+    blinkTimer = 0;
+    updateMascots();
+  } else if (isBlinking && blinkTimer > 10) {
+    isBlinking = false;
+    blinkTimer = 0;
+    updateMascots();
+  }
+
+  if (bounceBoost > 0) bounceBoost = Math.max(0, bounceBoost - 0.04);
+  const amp = 4 + bounceBoost * 12;
+  const heroEl = document.getElementById('heroMascot');
+  const petEl = document.getElementById('petMascot');
+  if (heroEl) heroEl.style.transform = `translateY(${Math.sin(animTime) * amp}px) rotate(${Math.sin(animTime * 0.7) * 3}deg)`;
+  if (petEl) petEl.style.transform = `translateY(${Math.cos(animTime * 1.2) * (amp * 0.9)}px)`;
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vy += 0.14;
+    p.life -= 0.022;
+    if (p.life <= 0) {
+      particles.splice(i, 1);
+      continue;
+    }
+    ctx.globalAlpha = Math.max(0, p.life);
+    ctx.font = `${p.size}px sans-serif`;
+    ctx.fillText(p.emoji, p.x, p.y);
+  }
+  ctx.globalAlpha = 1;
+  requestAnimationFrame(mainLoop);
+}
+
+/* ================= 5. TOWN & TABLE SELECTION ================= */
+const BUILDINGS = [
+  { id: 'market', name: 'Siêu Thị Kẹo Ngọt', sub: 'Kéo giỏ kẹo & nhân nhóm', color: '#fff0f6', border: '#ffadd2', item: '🍬', groupName: 'giỏ' },
+  { id: 'bakery', name: 'Bếp Bánh Cầu Vồng', sub: 'Xếp bánh lên đĩa xinh', color: '#fff9db', border: '#ffe066', item: '🧁', groupName: 'đĩa' },
+  { id: 'farm', name: 'Nông Trại Vui Vẻ', sub: 'Cho thỏ con ăn cà rốt', color: '#ebfbee', border: '#8ce99a', item: '🥕', groupName: 'bạn thỏ' },
+  { id: 'park', name: 'Công Viên Đu Quay', sub: 'Đoàn tàu bóng bay sắc màu', color: '#e7f5ff', border: '#74c0fc', item: '🎈', groupName: 'toa tàu' },
+  { id: 'clinic', name: 'Phòng Khám Thú Cưng', sub: 'Ghép thẻ phép nhân đúng', color: '#f3f0ff', border: '#d0bfff', item: '💊', groupName: 'hộp' },
+  { id: 'school', name: 'Nhà Học & Đố Vui', sub: 'Thử thách siêu sao bảng nhân', color: '#fff4e6', border: '#ffc078', item: '🌟', groupName: 'hàng' }
+];
+
+function say(text) {
+  document.getElementById('speechText').textContent = text;
+}
+
+function refreshHUD() {
+  document.getElementById('starCount').textContent = state.stars;
+  document.getElementById('diaCount').textContent = state.diamonds;
+  document.getElementById('btnSound').textContent = state.sound ? '🔊' : '🔇';
+  document.getElementById('tableBadge').textContent = `Bảng nhân ${state.selectedTable}`;
+  renderTablePills();
+  renderTownGrid();
+}
+
+function renderTablePills() {
+  const wrap = document.getElementById('tablePills');
+  wrap.innerHTML = '';
+  for (let n = 2; n <= 10; n++) {
+    const unlocked = state.unlockedTables.includes(n);
+    const btn = document.createElement('button');
+    btn.className = 't-pill' + (unlocked ? ' unlocked' : '') + (state.selectedTable === n ? ' selected' : '') + ((state.mastery[n] || 0) >= 10 ? ' mastered' : '');
+    btn.innerHTML = unlocked ? `×${n}` : `🔒${n}`;
+    btn.onclick = () => {
+      playTone('pop');
+      if (unlocked) {
+        state.selectedTable = n;
+        saveState();
+        refreshHUD();
+        say(`Tuyệt vời! Mình cùng luyện Bảng nhân ${n} nhé!`);
+      } else {
+        if (state.stars >= 10) {
+          state.stars -= 10;
+          state.unlockedTables.push(n);
+          state.selectedTable = n;
+          saveState();
+          refreshHUD();
+          playTone('win');
+          spawnBurst(window.innerWidth / 2, 180);
+          say(`Oa! Bé đã dùng 10 ⭐ mở khóa Bảng nhân ${n} rồi!`);
+        } else {
+          say(`Bảng nhân ${n} cần 10 ⭐ để mở khóa (bé đang có ${state.stars} ⭐). Chơi thêm để nhận sao nhé!`);
+        }
+      }
+    };
+    wrap.appendChild(btn);
+  }
+}
+
+function renderTownGrid() {
+  const grid = document.getElementById('townGrid');
+  grid.innerHTML = '';
+  BUILDINGS.forEach(b => {
+    const card = document.createElement('div');
+    card.className = 'building-card';
+    card.style.background = b.color;
+    card.style.borderColor = b.border;
+    card.innerHTML = `
+      <span class="b-badge">Bảng ×${state.selectedTable}</span>
+      ${buildingSVG(b.id)}
+      <div class="b-title">${b.name}</div>
+      <div class="b-sub">${b.sub}</div>
+    `;
+    card.onclick = () => {
+      playTone('pop');
+      startBuildingGame(b);
+    };
+    grid.appendChild(card);
+  });
+}
+
+/* ================= 6. GAME ENGINE & INTERACTIVE ACTIVITIES ================= */
+let session = null;
+
+function switchScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(name).classList.add('active');
+}
+
+function pickMultiplier(table) {
+  // Prioritize weak facts or random 1..10
+  const candidates = [];
+  for (let m = 1; m <= 10; m++) {
+    const key = `${table}x${m}`;
+    const w = (state.weakFacts[key] || 0) + 1;
+    for (let k = 0; k < w; k++) candidates.push(m);
+  }
+  return candidates[Math.floor(Math.random() * candidates.length)];
+}
+
+function startBuildingGame(building) {
+  session = {
+    building,
+    table: state.selectedTable,
+    step: 0,
+    totalSteps: 5,
+    currentM: 1,
+    locked: false
+  };
+  document.getElementById('gameTitle').textContent = building.name;
+  switchScreen('screenGame');
+  nextQuestion();
+}
+
+function nextQuestion() {
+  session.step++;
+  if (session.step > session.totalSteps) {
+    finishSession();
+    return;
+  }
+  session.locked = false;
+  document.getElementById('stepText').textContent = `${session.step}/${session.totalSteps}`;
+  document.getElementById('progFill').style.width = `${((session.step - 1) / session.totalSteps) * 100}%`;
+  document.getElementById('visualAid').classList.remove('show');
+
+  const b = session.building;
+  const a = session.table;
+  const m = pickMultiplier(a);
+  session.currentM = m;
+  const ans = a * m;
+
+  if (b.id === 'clinic') {
+    renderClinicMatchGame(a);
+    return;
+  }
+
+  document.getElementById('qMath').textContent = `${a} × ${m} = ?`;
+  const zone = document.getElementById('playZone');
+  zone.innerHTML = '';
+
+  if (b.id === 'market' || b.id === 'farm') {
+    // Interactive Drag & Drop (Pointer Events) + Tap shortcut for small hands!
+    const isFarm = b.id === 'farm';
+    document.getElementById('qHint').textContent = isFarm
+      ? `Kéo bó ${a} củ cà rốt cho đủ ${m} bạn thỏ (hoặc chạm vào bạn thỏ) nhé!`
+      : `Kéo gói ${a} viên kẹo vào đủ ${m} giỏ (hoặc chạm vào giỏ) nhé!`;
+    say(`Mỗi ${b.groupName} có ${a} ${b.item}. Có ${m} ${b.groupName} thì tất cả có bao nhiêu ${b.item}?`);
+
+    const row = document.createElement('div');
+    row.className = 'groups-row';
+    let filledCount = 0;
+
+    for (let i = 0; i < m; i++) {
+      const box = document.createElement('div');
+      box.className = 'group-basket';
+      box.dataset.filled = '0';
+      box.innerHTML = `<span class="group-tag">${isFarm ? '🐰 #' + (i + 1) : 'Giỏ ' + (i + 1)}</span><span style="font-size:26px;opacity:.35">${isFarm ? '🐰' : '🧺'}</span>`;
+      box.onclick = () => {
+        if (box.dataset.filled === '0') fillBasket(box);
+      };
+      row.appendChild(box);
+    }
+
+    function fillBasket(box) {
+      playTone('pop');
+      box.dataset.filled = '1';
+      box.classList.add('filled');
+      box.innerHTML = `<span class="group-tag">${isFarm ? '🐰 No nê!' : 'Đủ ' + a}</span>` + Array(a).fill(`<span class="item-emoji">${b.item}</span>`).join('');
+      filledCount++;
+      if (filledCount === m) {
+        say(`Giỏi quá! ${m} nhóm, mỗi nhóm ${a} ${b.item}. Bé chọn đáp án đúng bên dưới nhé!`);
+      }
+    }
+
+    const tray = document.createElement('div');
+    tray.className = 'drag-tray';
+    const pack = document.createElement('div');
+    pack.className = 'drag-pack';
+    pack.innerHTML = `<span>✋ Kéo gói ${a} ${b.item}:</span>` + Array(Math.min(a, 5)).fill(`<span>${b.item}</span>`).join('') + (a > 5 ? `<b>+${a - 5}</b>` : '');
+
+    // Pointer Events Drag & Drop
+    pack.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      playTone('pop');
+      const ghost = pack.cloneNode(true);
+      ghost.classList.add('dragging');
+      document.body.appendChild(ghost);
+      const moveAt = (cx, cy) => {
+        ghost.style.left = (cx - ghost.offsetWidth / 2) + 'px';
+        ghost.style.top = (cy - ghost.offsetHeight / 2) + 'px';
+      };
+      moveAt(e.clientX, e.clientY);
+
+      const onMove = (ev) => {
+        moveAt(ev.clientX, ev.clientY);
+        document.querySelectorAll('.group-basket').forEach(gb => {
+          const r = gb.getBoundingClientRect();
+          const inside = ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom;
+          gb.classList.toggle('highlight', inside && gb.dataset.filled === '0');
+        });
+      };
+
+      const onUp = (ev) => {
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+        document.querySelectorAll('.group-basket').forEach(gb => {
+          gb.classList.remove('highlight');
+          const r = gb.getBoundingClientRect();
+          if (ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom && gb.dataset.filled === '0') {
+            fillBasket(gb);
+          }
+        });
+        ghost.remove();
+      };
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+    });
+
+    tray.appendChild(pack);
+    zone.appendChild(row);
+    zone.appendChild(tray);
+  } else {
+    // Visual Grouped Display (Bakery / Park / School)
+    document.getElementById('qHint').textContent = `Có ${m} ${b.groupName}, mỗi ${b.groupName} có ${a} ${b.item}. Tổng cộng bao nhiêu?`;
+    say(`Nhìn xem! ${m} ${b.groupName} × ${a} ${b.item} = bao nhiêu nhỉ?`);
+    const row = document.createElement('div');
+    row.className = 'groups-row';
+    for (let i = 0; i < m; i++) {
+      const box = document.createElement('div');
+      box.className = 'group-basket filled';
+      box.innerHTML = `<span class="group-tag">${b.groupName} ${i + 1}</span>` + Array(a).fill(`<span class="item-emoji">${b.item}</span>`).join('');
+      box.onclick = () => {
+        playTone('pop');
+        box.style.transform = 'scale(1.1)';
+        setTimeout(() => box.style.transform = '', 180);
+      };
+      row.appendChild(box);
+    }
+    zone.appendChild(row);
+  }
+
+  renderChoices(a, m, ans);
+}
+
+function renderChoices(a, m, ans) {
+  const grid = document.getElementById('choicesGrid');
+  grid.innerHTML = '';
+  const opts = new Set([ans]);
+  while (opts.size < 4) {
+    const delta = (Math.floor(Math.random() * 5) - 2) * a || (Math.floor(Math.random() * 7) + 1);
+    const cand = ans + delta;
+    if (cand > 0 && cand !== ans) opts.add(cand);
+  }
+  const shuffled = Array.from(opts).sort(() => Math.random() - 0.5);
+
+  shuffled.forEach(val => {
+    const btn = document.createElement('button');
+    btn.className = 'ans-btn';
+    btn.textContent = val;
+    btn.onclick = (e) => {
+      if (session.locked) return;
+      if (val === ans) {
+        session.locked = true;
+        btn.classList.add('correct');
+        playTone('good');
+        bounceBoost = 1;
+        const rect = btn.getBoundingClientRect();
+        spawnBurst(rect.left + rect.width / 2, rect.top);
+        state.stars += 2;
+        state.mastery[a] = (state.mastery[a] || 0) + 1;
+        const key = `${a}x${m}`;
+        if (state.weakFacts[key]) state.weakFacts[key] = Math.max(0, state.weakFacts[key] - 1);
+        saveState();
+        refreshHUD();
+        say(`Hoan hô! ${a} × ${m} = ${ans}! Bé nhận được +2 ⭐!`);
+        setTimeout(nextQuestion, 1150);
+      } else {
+        btn.classList.add('wrong');
+        playTone('oops');
+        const key = `${a}x${m}`;
+        state.weakFacts[key] = (state.weakFacts[key] || 0) + 2;
+        saveState();
+        showVisualAid(a, m, ans);
+        say(`Chưa đúng rồi! Bé nhìn bảng chấm tròn bên dưới để cộng từng nhóm nhé!`);
+      }
+    };
+    grid.appendChild(btn);
+  });
+}
+
+function showVisualAid(a, m, ans) {
+  const aid = document.getElementById('visualAid');
+  const eq = document.getElementById('aidEq');
+  const dots = document.getElementById('aidDots');
+  const terms = Array(m).fill(a).join(' + ');
+  eq.textContent = `💡 Gợi ý: ${a} × ${m} là ${m} lần số ${a}: ${terms}`;
+  let rowsHtml = '';
+  for (let r = 0; r < m; r++) {
+    rowsHtml += `<div>Nhóm ${r + 1}: ` + '🟠'.repeat(a) + ` (${a})</div>`;
+  }
+  dots.innerHTML = rowsHtml;
+  aid.classList.add('show');
+}
+
+/* ================= 7. CLINIC PAIRS MATCHING MINI-GAME ================= */
+function renderClinicMatchGame(table) {
+  document.getElementById('qMath').textContent = `Ghép Thẻ Bảng Nhân ${table}`;
+  document.getElementById('qHint').textContent = 'Chạm 1 phép nhân bên trái, rồi chạm kết quả đúng bên phải nhé!';
+  document.getElementById('choicesGrid').innerHTML = '';
+  say('Bác sĩ Bông Bông cần bé ghép đúng 4 lọ thuốc phép nhân nhé!');
+
+  const zone = document.getElementById('playZone');
+  zone.innerHTML = '';
+  const multipliers = [];
+  while (multipliers.length < 4) {
+    const r = Math.floor(Math.random() * 10) + 1;
+    if (!multipliers.includes(r)) multipliers.push(r);
+  }
+
+  const leftItems = multipliers.map(m => ({ m, label: `${table} × ${m}` })).sort(() => Math.random() - 0.5);
+  const rightItems = multipliers.map(m => ({ m, label: `${table * m}` })).sort(() => Math.random() - 0.5);
+
+  let selLeft = null;
+  let matched = 0;
+
+  const cols = document.createElement('div');
+  cols.className = 'match-cols';
+  const colL = document.createElement('div'); colL.className = 'match-col';
+  const colR = document.createElement('div'); colR.className = 'match-col';
+
+  leftItems.forEach(item => {
+    const c = document.createElement('div');
+    c.className = 'match-card';
+    c.textContent = item.label;
+    c.onclick = () => {
+      playTone('pop');
+      colL.querySelectorAll('.match-card').forEach(x => x.classList.remove('sel'));
+      c.classList.add('sel');
+      selLeft = { m: item.m, el: c };
+    };
+    colL.appendChild(c);
+  });
+
+  rightItems.forEach(item => {
+    const c = document.createElement('div');
+    c.className = 'match-card';
+    c.style.borderColor = '#4dabf7';
+    c.textContent = `💊 ${item.label}`;
+    c.onclick = () => {
+      if (!selLeft) {
+        say('Bé chạm vào thẻ phép nhân bên trái trước nhé!');
+        return;
+      }
+      if (selLeft.m === item.m) {
+        playTone('good');
+        selLeft.el.classList.remove('sel');
+        selLeft.el.classList.add('done');
+        c.classList.add('done');
+        const r = c.getBoundingClientRect();
+        spawnBurst(r.left + r.width / 2, r.top, ['💊','⭐','💖']);
+        selLeft = null;
+        matched++;
+        state.stars += 1;
+        saveState();
+        refreshHUD();
+        if (matched === 4) {
+          say('Xuất sắc! Bác sĩ Bông Bông khen bé giỏi quá!');
+          setTimeout(nextQuestion, 950);
+        }
+      } else {
+        playTone('oops');
+        c.style.animation = 'shake .35s';
+        setTimeout(() => c.style.animation = '', 360);
+        say(`Chưa khớp rồi! Thử nhẩm lại ${table} × ${selLeft.m} nhé!`);
+      }
+    };
+    colR.appendChild(c);
+  });
+
+  cols.appendChild(colL);
+  cols.appendChild(colR);
+  zone.appendChild(cols);
+}
+
+function finishSession() {
+  playTone('win');
+  state.stars += 5;
+  state.diamonds += 1;
+  saveState();
+  refreshHUD();
+  spawnBurst(window.innerWidth / 2, window.innerHeight / 2, ['🏆','⭐','💎','🎉']);
+
+  openModal(`
+    <div style="font-size:56px">🏆</div>
+    <h2 style="margin:6px 0;font-size:28px;color:#e67700">Hoàn Thành Xuất Sắc!</h2>
+    <p style="font-size:19px;font-weight:700">Bé đã hoàn thành lượt chơi tại <b>${session.building.name}</b>!</p>
+    <div style="background:#fff9db;border:3px solid #ffd43b;border-radius:20px;padding:12px;margin:14px 0;font-size:22px;font-weight:900">
+      Thưởng thêm: +5 ⭐ và +1 💎
+    </div>
+    <button class="candy-btn b-mint" onclick="closeModal();backToTown()">Về Thị Trấn Thôi! 🚀</button>
+  `);
+}
+
+window.backToTown = function() {
+  switchScreen('screenTown');
+  say('Chào mừng bé trở lại Thị Trấn Cửu Chương! Mình ghé nhà nào tiếp theo nhỉ?');
+};
+
+/* ================= 8. MODALS: CUSTOMIZE & PARENT CORNER ================= */
+function openModal(html) {
+  document.getElementById('modalContent').innerHTML = html;
+  document.getElementById('modalBg').classList.add('open');
+}
+window.closeModal = function() {
+  document.getElementById('modalBg').classList.remove('open');
+};
+
+document.getElementById('btnCustomize').onclick = () => {
+  playTone('pop');
+  const shirts = ['#4dabf7','#ff6b6b','#51cf66','#fcc419','#9775fa'];
+  const hats = ['#ffd43b','#ff7eb6','#3bc9db','#ffa94d','#69db7c'];
+  const pets = ['#ff922b','#f783ac','#74c0fc','#a9e34b','#da77f2'];
+
+  openModal(`
+    <h2 style="margin:0 0 8px;font-size:25px">🎨 Tủ Đồ Của Bé Bi & Bông Bông</h2>
+    <div style="width:110px;height:110px;margin:0 auto" id="previewHero">${renderHeroSVG(false)}</div>
+    <div style="font-weight:800;margin-top:6px">Màu áo của Bé Bi:</div>
+    <div class="swatch-row">${shirts.map(c => `<div class="swatch ${state.shirtColor===c?'active':''}" style="background:${c}" onclick="setOutfit('shirtColor','${c}')"></div>`).join('')}</div>
+    <div style="font-weight:800">Màu mũ xinh:</div>
+    <div class="swatch-row">${hats.map(c => `<div class="swatch ${state.hatColor===c?'active':''}" style="background:${c}" onclick="setOutfit('hatColor','${c}')"></div>`).join('')}</div>
+    <div style="font-weight:800">Màu lông cún Bông Bông:</div>
+    <div class="swatch-row">${pets.map(c => `<div class="swatch ${state.petColor===c?'active':''}" style="background:${c}" onclick="setOutfit('petColor','${c}')"></div>`).join('')}</div>
+    <button class="candy-btn b-blue" onclick="closeModal()">Xong Rồi! ✨</button>
+  `);
+};
+
+window.setOutfit = function(key, val) {
+  playTone('pop');
+  state[key] = val;
+  saveState();
+  updateMascots();
+  const prev = document.getElementById('previewHero');
+  if (prev) prev.innerHTML = renderHeroSVG(false);
+  document.getElementById('btnCustomize').click();
+};
+
+document.getElementById('btnParent').onclick = () => {
+  playTone('pop');
+  const a = 12 + Math.floor(Math.random() * 9);
+  const b = 11 + Math.floor(Math.random() * 9);
+  openModal(`
+    <h2 style="margin:0 0 8px;font-size:24px">👨‍👩‍👧 Góc Phụ Huynh</h2>
+    <p style="font-size:17px;font-weight:700">Vui lòng giải phép tính để mở khóa:</p>
+    <div style="font-size:28px;font-weight:900;margin:10px 0;color:#1971c2">${a} + ${b} = ?</div>
+    <input id="parentAns" type="number" inputmode="numeric" style="font-size:24px;padding:10px;width:140px;text-align:center;border-radius:16px;border:3px solid #74c0fc;font-weight:900" placeholder="?">
+    <div style="margin-top:14px;display:flex;gap:10px;justify-content:center">
+      <button class="candy-btn b-mint" onclick="checkParentGate(${a + b})">Mở Khóa</button>
+      <button class="candy-btn b-pink" onclick="closeModal()">Đóng</button>
+    </div>
+  `);
+};
+
+window.checkParentGate = function(expected) {
+  const val = parseInt(document.getElementById('parentAns').value, 10);
+  if (val !== expected) {
+    playTone('oops');
+    alert('Kết quả chưa đúng, ba mẹ thử lại nhé!');
+    return;
+  }
+  playTone('good');
+  let gridHtml = '';
+  for (let n = 2; n <= 10; n++) {
+    const cnt = state.mastery[n] || 0;
+    gridHtml += `<div class="p-item">Bảng ×${n}: <span style="color:#2b8a3e">${cnt} câu đúng</span> ${cnt >= 10 ? '👑' : ''}</div>`;
+  }
+  openModal(`
+    <h2 style="margin:0 0 6px;font-size:24px">📊 Tiến Độ Học Tập Của Bé</h2>
+    <p style="font-size:16px;font-weight:700;margin:4px 0">Tổng sao: <b>${state.stars} ⭐</b> | Kim cương: <b>${state.diamonds} 💎</b></p>
+    <div class="prog-grid">${gridHtml}</div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:12px">
+      <button class="candy-btn b-yellow" style="font-size:16px;padding:10px 16px" onclick="unlockAllTables()">🔓 Mở Khóa Tất Cả Bảng</button>
+      <button class="candy-btn b-mint" style="font-size:16px;padding:10px 16px" onclick="giftStars()">🎁 Tặng Bé +10 ⭐</button>
+      <button class="candy-btn b-pink" style="font-size:16px;padding:10px 16px" onclick="resetAll()">🔄 Đặt Lại</button>
+    </div>
+    <div style="margin-top:12px"><button class="candy-btn b-blue" onclick="closeModal()">Đóng</button></div>
+  `);
+};
+
+window.unlockAllTables = function() {
+  state.unlockedTables = [2,3,4,5,6,7,8,9,10];
+  saveState();
+  refreshHUD();
+  playTone('win');
+  alert('Đã mở khóa toàn bộ bảng nhân từ 2 đến 10!');
+};
+
+window.giftStars = function() {
+  state.stars += 10;
+  saveState();
+  refreshHUD();
+  playTone('good');
+  alert('Đã tặng bé +10 ⭐!');
+};
+
+window.resetAll = function() {
+  if (confirm('Ba mẹ có chắc muốn xóa toàn bộ tiến độ để bé chơi lại từ đầu?')) {
+    state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+    saveState();
+    updateMascots();
+    refreshHUD();
+    closeModal();
+  }
+};
+
+/* ================= 9. EVENT BINDINGS & BOOT ================= */
+document.getElementById('btnSound').onclick = () => {
+  state.sound = !state.sound;
+  saveState();
+  refreshHUD();
+  if (state.sound) playTone('pop');
+};
+
+document.getElementById('btnBackTown').onclick = () => {
+  playTone('pop');
+  backToTown();
+};
+
+document.getElementById('heroMascot').onclick = () => {
+  playTone('pop');
+  bounceBoost = 1;
+  say('Cố lên bé ơi! Học thuộc bảng cửu chương thật dễ và vui!');
+};
+
+document.getElementById('petMascot').onclick = () => {
+  playTone('good');
+  bounceBoost = 1;
+  say('Gâu gâu! Bông Bông cổ vũ bé đạt thật nhiều ngôi sao lấp lánh!');
+};
+
+updateMascots();
+refreshHUD();
+requestAnimationFrame(mainLoop);
+})();
+</script></body></html>
